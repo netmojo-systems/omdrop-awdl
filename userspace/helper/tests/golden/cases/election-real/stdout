@@ -1,0 +1,7 @@
+  election-tree.bin:
+    self_metric      = 0
+    election_id      = 0   flags = 0
+    top_master       = f6:d4:88:d3:58:3c  metric 0
+    tree_depth       = 0  max 16
+    rssi thresholds  = close_sync -80 boost 5 edge_sync -80 close_range -80 mid_range -80
+    max_higher_masters close=1 mid=3

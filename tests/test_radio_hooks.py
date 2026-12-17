@@ -32,6 +32,22 @@ ROOT = Path(__file__).resolve().parents[1]
 USERSPACE = ROOT / "userspace"
 sys.path.insert(0, str(USERSPACE))
 import awdl_schedule  # noqa: E402
+
+
+_HELPER_BIN = None
+
+
+def helper_binary():
+    """The real omdrop-awdl-helper, built once: the hooks' decoders are part of what is tested."""
+    global _HELPER_BIN
+    if _HELPER_BIN is None:
+        manifest = USERSPACE / "helper" / "Cargo.toml"
+        subprocess.run(["cargo", "build", "--release", "--locked", "--quiet",
+                        "--manifest-path", str(manifest)], check=True, timeout=600)
+        _HELPER_BIN = USERSPACE / "helper" / "target" / "release" / "omdrop-awdl-helper"
+    return _HELPER_BIN
+
+
 # The hooks that need root; `probe` is the one that must not.
 HOOKS = ("up", "identity", "tick", "peer-watch", "peers", "diag", "read", "trace")
 # Run-directory files core owns (backend contract, "Run directory").
@@ -119,8 +135,7 @@ if "awdl-if" in sys.argv:
 sys.exit(1)
 '''
 
-PY_HELPERS = ("awdl-airdrop-adv.py", "awdl-election.py", "awdl-peer-watch.py",
-              "awdl-peers.py", "awdl-stats.py", "mkpsf.py", "awdl-up")
+PY_HELPERS = ("awdl-airdrop-adv.py", "awdl-peer-watch.py", "mkpsf.py")
 
 TRANSMITTING = "".join(
     f"brcmfmac: awdl txstatus ring_ifidx=1 tx_status=0x0000 seq={i}\n" for i in range(20))
@@ -165,7 +180,9 @@ driver_loaded(){{ [[ -e {self.stub}/driver ]]; }}
 ''')
         executable(self.lib / "brcm_iovar.py", IOVAR)
         for name in PY_HELPERS:
-            executable(self.lib / name, ("#!/usr/bin/env python3\n" if name == "awdl-up" else "") + HELPER)
+            executable(self.lib / name, HELPER)
+        executable(self.lib / "awdl-up", "#!/usr/bin/env python3\n" + HELPER)
+        shutil.copy2(helper_binary(), self.lib / "omdrop-awdl-helper")
         self.bin = self.root / "bin"
         self.bin.mkdir()
         for name, text in STUBS.items():
@@ -492,10 +509,9 @@ class ReadOnlyHookTests(HookHarness):
 
     def test_peers_prints_the_table_and_exits_with_its_status(self):
         (self.stub / "get.awdl_advertisers").write_bytes(b"\1" * 16)
-        (self.stub / "awdl-peers.py.out").write_text("advertisers table_len=16 peers=0\n")
         result = self.hook("peers")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "advertisers table_len=16 peers=0\n")
+        self.assertRegex(result.stdout, r"^advertisers\.\S* table_len=257  peers=0\n\Z")
         self.assertEqual(list(self.run_dir.glob("advertisers.*")), [])
 
     def test_peers_without_a_reply_exits_4(self):
@@ -1703,6 +1719,10 @@ class PackageTests(unittest.TestCase):
             for d in ("brcmfmac", "brcmutil", "include"):
                 (src / "kernel/drivers/net/wireless/broadcom/brcm80211" / d).mkdir(parents=True)
             shutil.copy2(ROOT / "dkms.conf.in", src / "dkms.conf.in")
+            # What build() leaves behind; package() only installs it.
+            built = src / "helper-target/release/omdrop-awdl-helper"
+            built.parent.mkdir(parents=True)
+            built.write_text("#!/bin/sh\n")
             pkg = tmp / "pkg"
             script = f'''set -e
 source {ROOT}/PKGBUILD
@@ -1722,6 +1742,9 @@ echo "$pkgver"
                 mode = (lib / "radio" / hook).stat().st_mode
                 self.assertEqual(stat.S_IMODE(mode), 0o755, hook)
             self.assertIn(f"VERSION={pkgver}\n", (lib / "radio/probe").read_text())
+            helper = lib / "omdrop-awdl-helper"
+            self.assertEqual(stat.S_IMODE(helper.stat().st_mode), 0o755)
+            self.assertFalse((lib / "awdl-peers.py").exists())
 
 
 class DiscoverableStillUsesTheLibraryTests(unittest.TestCase):

@@ -150,9 +150,12 @@ Shell is bash with `set -euo pipefail`, Python is the standard library only — 
 
 ```sh
 tests/check-patch-drift          # do the patches still apply to a newer Asahi tag?
-python3 -m unittest discover -s tests -q
+python3 -m unittest discover -s tests -q   # builds userspace/helper with cargo first
+(cd userspace/helper && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked)
 tests/kbuild.sh /usr/lib/modules/$(uname -r)/build   # does the driver build, as DKMS would?
 ```
+
+`omdrop-awdl-helper`'s golden cases record what the Python programs it replaced printed. Regenerate them only when you mean to change that output: `userspace/helper/tests/golden/generate.py`.
 
 CI also builds the driver against the Asahi 7.1 and 7.2 tags in `.github/workflows/kbuild.yml`. To reproduce one of those builds locally:
 

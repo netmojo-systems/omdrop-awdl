@@ -1,0 +1,6 @@
+field            stats-idle0.bi
+aftx                         21
+txdrop                       36
+rxdrop                      576
+misalign                      7
+debug                        36

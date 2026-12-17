@@ -1,0 +1,7 @@
+  election-26.bin:
+    self_metric      = 885288565
+    election_id      = 60981   flags = 56
+    top_master       = 47:08:b4:53:4c:db  metric 4058208995
+    tree_depth       = 228  max 191
+    rssi thresholds  = close_sync -71 boost 21 edge_sync 22 close_range 26 mid_range -32
+    max_higher_masters close=87 mid=150

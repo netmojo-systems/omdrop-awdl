@@ -1,0 +1,7 @@
+stats
+inputs/stats-v2.bin
+inputs/stats-v3.bin
+inputs/stats-len.bin
+inputs/stats-short.bin
+inputs/stats-exact.bin
+inputs/missing.bin

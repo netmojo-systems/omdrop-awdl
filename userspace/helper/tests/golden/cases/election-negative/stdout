@@ -1,0 +1,7 @@
+  election-negative.bin:
+    self_metric      = 1481870951
+    election_id      = 49916   flags = 137
+    top_master       = a3:42:19:6e:26:81  metric 3356876451
+    tree_depth       = 212  max 5
+    rssi thresholds  = close_sync -75 boost -60 edge_sync -10 close_range -70 mid_range -55
+    max_higher_masters close=120 mid=215

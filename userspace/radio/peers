@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Radio backend hook `peers` (omdrop-core's docs/backend-contract.md), Broadcom:
-# the firmware's own table of AWDL advertisers, as awdl-peers.py prints it.
+# the firmware's own table of AWDL advertisers, as `omdrop-awdl-helper peers` prints it.
 # Read-only: one GET.
 #
 # Exit 0: table printed.

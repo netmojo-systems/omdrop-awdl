@@ -1,0 +1,42 @@
+adv-44-40.bin  table_len=40   peers=0
+adv-104-100.bin table_len=100  peers=1
+    0e:e7:bc:87:be:40  rssi= 111/113  aw_counter=34126  af_period=6098 aw=29056/35928/29558 metric=1333795863 top=d5:49:8a:fc:b1:bb top_metric=71836328 dist=181
+adv-124-120.bin table_len=120  peers=2
+    c8:80:b5:ee:05:fb  rssi= -51/9    aw_counter=14983  af_period=36834 aw=10/37070/4611 metric=1394002076 top=ca:9b:91:06:21:a6 top_metric=1658540595 dist=244
+    bb:68:9d:44:53:b5  rssi=  61/109  aw_counter=55784  af_period=39262 aw=11074/22873/21580 metric=722258605 top=7f:18:39:9b:cf:0e top_metric=346156322 dist=240
+adv-1024-960.bin table_len=960  peers=16
+    6d:50:9d:0e:1d:70  rssi=  -7/93   aw_counter=3127   af_period=12752 aw=13145/48396/19414 metric=403515801 top=2f:7c:93:bb:03:68 top_metric=1994658581 dist=152
+    45:9f:6a:8f:19:06  rssi= 107/-75  aw_counter=30820  af_period=13954 aw=28094/18686/53354 metric=1004661445 top=25:92:2f:4d:bb:87 top_metric=3767834879 dist=167
+    7e:9b:89:93:3e:fa  rssi=  31/-16  aw_counter=24779  af_period=42645 aw=26672/2567/46381 metric=349940491 top=79:12:8c:68:cb:b2 top_metric=3225854828 dist=190
+    fc:55:61:d7:cb:12  rssi=  -8/124  aw_counter=50296  af_period=982  aw=13844/18364/33622 metric=416482384 top=21:8f:58:3e:10:3d top_metric=3579201390 dist=87
+    4a:d1:93:58:1e:3a  rssi=  90/-110 aw_counter=31398  af_period=48682 aw=59328/50601/2367 metric=505099577 top=e5:58:9a:c5:41:be top_metric=1246089445 dist=101
+    a2:37:cb:61:47:27  rssi= 122/108  aw_counter=23288  af_period=18273 aw=3687/49439/4563 metric=972110682 top=19:c9:bc:8a:60:c7 top_metric=2490939616 dist=170
+    65:50:63:6e:2e:f7  rssi=  39/-29  aw_counter=64803  af_period=24430 aw=46848/60358/60996 metric=2294164891 top=06:bc:e9:2d:80:cd top_metric=2166988426 dist=234
+    0e:79:12:2c:e6:f4  rssi=  84/25   aw_counter=7189   af_period=10088 aw=44370/17004/33484 metric=3650385281 top=6d:14:80:b1:5d:5c top_metric=179162882 dist=12
+    4f:bb:2f:6d:7c:c1  rssi=  40/-13  aw_counter=2286   af_period=5819 aw=13666/22122/64811 metric=2030889661 top=3b:6b:a3:54:9f:c4 top_metric=1548039313 dist=75
+    34:10:b0:18:a2:22  rssi=  32/-39  aw_counter=36031  af_period=34274 aw=49135/64117/64312 metric=839519043 top=86:fd:22:b5:08:87 top_metric=2332814535 dist=242
+    d0:28:63:41:e8:2d  rssi= 120/-87  aw_counter=13463  af_period=44202 aw=46464/43042/3687 metric=1880170731 top=df:2e:b9:21:ba:5c top_metric=2444937591 dist=79
+    d4:b7:b3:ed:56:cd  rssi=-103/18   aw_counter=57717  af_period=25053 aw=26959/31454/14187 metric=912013617 top=42:73:b9:e2:e2:bf top_metric=2131036151 dist=141
+    1e:6f:03:fb:0c:78  rssi= 120/-11  aw_counter=751    af_period=25339 aw=9507/16948/6912 metric=830855759 top=7a:c9:69:3f:91:0f top_metric=2063739601 dist=82
+    c3:97:d0:98:3d:20  rssi= -82/-122 aw_counter=57636  af_period=36019 aw=40162/4135/44587 metric=3526715858 top=c7:1a:00:1d:a7:b5 top_metric=1719003727 dist=115
+    dd:97:7c:a4:87:e1  rssi=  74/121  aw_counter=26665  af_period=42846 aw=12811/25509/59386 metric=3656824831 top=0c:ac:e1:d3:fe:4c top_metric=2691479661 dist=248
+    53:dc:ba:16:5a:fa  rssi=  17/-128 aw_counter=22028  af_period=41059 aw=33592/57608/35295 metric=3763144879 top=b0:1d:01:8c:45:ac top_metric=2196477365 dist=207
+adv-1024-2000.bin table_len=2000 peers=17
+    4a:e5:0e:d4:31:ff  rssi= -19/67   aw_counter=28182  af_period=49106 aw=35164/13893/33582 metric=88030374 top=59:c5:98:2b:90:39 top_metric=2779202161 dist=149
+    5d:39:1c:57:03:6f  rssi=  28/-75  aw_counter=48366  af_period=27379 aw=65008/48034/36485 metric=3257259971 top=42:d3:ea:f8:41:d6 top_metric=1944513122 dist=0
+    f0:e6:69:3c:d1:1e  rssi= -54/39   aw_counter=32387  af_period=33216 aw=9911/24514/26269 metric=3620703182 top=5b:6d:f4:a8:c6:78 top_metric=3719606619 dist=248
+    64:a9:fe:5e:ec:24  rssi= -48/41   aw_counter=16063  af_period=19080 aw=34992/26109/455 metric=3152380472 top=20:70:82:66:04:6e top_metric=997779567 dist=184
+    f9:4a:5c:d4:f2:d0  rssi=  33/-26  aw_counter=568    af_period=11239 aw=11489/65161/30312 metric=3632273203 top=d0:bc:96:d4:24:38 top_metric=3134822228 dist=166
+    6f:19:1e:37:20:10  rssi=-106/98   aw_counter=12351  af_period=20078 aw=36807/31535/50107 metric=2091822906 top=ef:57:24:3e:cc:43 top_metric=1452707834 dist=82
+    95:9a:ce:52:6f:fa  rssi=-100/78   aw_counter=32250  af_period=5321 aw=1080/3533/38445 metric=841407655 top=6d:75:36:db:41:c2 top_metric=3676000074 dist=173
+    8f:ba:e2:c8:07:c8  rssi= -73/-49  aw_counter=39781  af_period=21479 aw=47078/24961/56495 metric=3216358567 top=41:d6:fe:56:8c:55 top_metric=2255245325 dist=183
+    9f:dd:7e:40:62:4c  rssi=  62/-74  aw_counter=3997   af_period=6747 aw=23165/23908/43675 metric=2063344571 top=86:2d:7f:80:35:3d top_metric=724937142 dist=221
+    4d:bb:10:91:77:0b  rssi=-125/-69  aw_counter=62625  af_period=5954 aw=11940/17988/39045 metric=989152711 top=d2:e4:fb:9e:d8:1f top_metric=313555394 dist=15
+    32:bf:f0:34:65:db  rssi=   4/40   aw_counter=26567  af_period=59392 aw=4002/34002/21906 metric=2705350457 top=58:61:f9:79:42:4f top_metric=479606623 dist=71
+    8b:09:93:e3:e6:c0  rssi=  83/40   aw_counter=45518  af_period=7915 aw=41321/61192/60023 metric=603063384 top=05:b8:44:c8:48:28 top_metric=3704355511 dist=166
+    83:bc:45:f5:bd:b9  rssi= -69/-10  aw_counter=54673  af_period=60599 aw=37275/36859/4451 metric=2584472633 top=0a:9e:a5:97:70:c3 top_metric=3735671323 dist=101
+    4e:74:e6:f8:44:c7  rssi= -47/112  aw_counter=48469  af_period=35920 aw=18213/44453/34276 metric=2020650016 top=f3:f9:2b:83:69:76 top_metric=188140494 dist=135
+    65:31:a4:3c:1d:f1  rssi=  81/-80  aw_counter=60604  af_period=40828 aw=16817/36354/4145 metric=3527736079 top=72:d2:44:e7:82:c4 top_metric=3761351041 dist=121
+    4e:90:24:f9:db:c6  rssi= 108/-66  aw_counter=34577  af_period=45514 aw=30762/32474/9824 metric=329050700 top=32:d9:76:95:0c:eb top_metric=3686372498 dist=225
+    34:db:91:0d:c5:a0  rssi= -24/-70  aw_counter=19400  af_period=61431 aw=29401/62135/56638 metric=1599729139 top=f7:4c:15:ff:9a:ae top_metric=103781812 dist=153
+adv-200-0.bin  table_len=0    peers=0

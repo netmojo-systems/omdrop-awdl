@@ -1,0 +1,14 @@
+[package]
+name = "omdrop-awdl-helper"
+version = "0.12.0"
+edition = "2021"
+license = "GPL-2.0-only"
+description = "Root-side decoders for omdrop-awdl's Broadcom AWDL iovars"
+publish = false
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

@@ -1,0 +1,8 @@
+adv-t0.bin     table_len=60   peers=1
+    f6:ca:ad:d4:6f:98  rssi= -31/-29  aw_counter=45016  af_period=110  aw=16/16/16  metric=510   top=f6:ca:ad:d4:6f:98 top_metric=510   dist=0
+adv-t1.bin     table_len=60   peers=1
+    f6:ca:ad:d4:6f:98  rssi= -29/-29  aw_counter=45909  af_period=110  aw=16/16/16  metric=510   top=f6:ca:ad:d4:6f:98 top_metric=510   dist=0
+adv-opmode-t2.bin table_len=60   peers=1
+    1a:a8:b8:33:a4:38  rssi= -34/-38  aw_counter=7882   af_period=110  aw=16/16/16  metric=510   top=1a:a8:b8:33:a4:38 top_metric=510   dist=0
+adv-512.bin    table_len=60   peers=1
+    f6:ca:ad:d4:6f:98  rssi= -31/-29  aw_counter=45016  af_period=110  aw=16/16/16  metric=510   top=f6:ca:ad:d4:6f:98 top_metric=510   dist=0
