@@ -1,5 +1,6 @@
-pkg/
-src/
+/pkg/
+/src/
+userspace/helper/target/
 *.pkg.tar.*
 *.log
 linux-asahi/

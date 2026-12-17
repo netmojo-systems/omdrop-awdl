@@ -1,0 +1,21 @@
+  election-26.bin:
+    self_metric      = 885288565
+    election_id      = 60981   flags = 56
+    top_master       = 47:08:b4:53:4c:db  metric 4058208995
+    tree_depth       = 228  max 191
+    rssi thresholds  = close_sync -71 boost 21 edge_sync 22 close_range 26 mid_range -32
+    max_higher_masters close=87 mid=150
+  election-40.bin:
+    self_metric      = 1565706784
+    election_id      = 878   flags = 198
+    top_master       = 04:38:5d:5a:03:9a  metric 586217842
+    tree_depth       = 130  max 137
+    rssi thresholds  = close_sync 112 boost -107 edge_sync -29 close_range 72 mid_range -71
+    max_higher_masters close=102 mid=203
+  election-64.bin:
+    self_metric      = 2027169071
+    election_id      = 51922   flags = 106
+    top_master       = 22:83:96:58:49:e5  metric 3951324503
+    tree_depth       = 210  max 86
+    rssi thresholds  = close_sync 89 boost -13 edge_sync 101 close_range 110 mid_range -8
+    max_higher_masters close=101 mid=180

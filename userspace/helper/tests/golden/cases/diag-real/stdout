@@ -1,0 +1,3 @@
+opmode      mode=0 role=1 bcast=1000  sync_master=1a:a8:b8:33:a4:38
+sync_params master_chan=62 aw_period=11918 af_period=46190 flags=0x20bb ext=19381 common=21450 presence=189
+chan_seq     44   0 149   0   0 149  44  44   6   0 149   0   0 149  44  44

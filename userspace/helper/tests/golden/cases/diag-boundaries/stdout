@@ -1,0 +1,3 @@
+opmode      mode=102 role=159 bcast=35776  sync_master=91:39:4d:29:eb:73
+sync_params master_chan=178 aw_period=14862 af_period=14062 flags=0x3d45 ext=62260 common=23910 presence=65
+chan_seq     44  65  23 245 192  35 224 141 162 255 169 230  34 106 119 177

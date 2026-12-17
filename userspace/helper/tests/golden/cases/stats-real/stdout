@@ -1,0 +1,6 @@
+field            stats-idle0.bi stats-idle1.bi stats-afterA.b stats-afterB.b   deltas
+aftx                         21             76            141            300   +55,+65,+159
+txdrop                       36            131            237            510   +95,+106,+273
+rxdrop                      576           2080           3808           8179   +1504,+1728,+4371
+misalign                      7              8             10             13   +1,+2,+3
+debug                        36            130            238            511   +94,+108,+273

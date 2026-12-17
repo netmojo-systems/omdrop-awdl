@@ -337,26 +337,7 @@ election_state(){
   opmode=$(reply_file opmode) || { rm -f "$etree"; return 1; }
   iovar_get_len awdl_election_tree 42 "$etree" >/dev/null
   iovar_get_len awdl_opmode 12 "$opmode" >/dev/null
-  python3 - "$etree" "$opmode" "$(cat "$SYSNET/$IF/address")" "$(self_metric)" "$LIB" <<'PYX'
-import os, re, subprocess, sys
-etree, opmode, us, mine, lib = sys.argv[1:6]
-txt = subprocess.run([sys.executable, os.path.join(lib, 'awdl-election.py'), etree],
-                     capture_output=True, text=True).stdout
-top = re.search(r'top_master\s*=\s*([0-9a-f:]{17})\s+metric\s+(\d+)', txt)
-dep = re.search(r'tree_depth\s*=\s*(\d+)', txt)
-try:
-    b = open(opmode, 'rb').read()
-    sync = ':'.join(f'{x:02x}' for x in b[4:10]) if len(b) >= 10 else us
-except OSError:
-    sync = us
-master, mm = (top.group(1), top.group(2)) if top else (us, mine)
-# Rooted on ourselves: the master metric IS our metric, not whatever the tree
-# readback happened to hold.
-if master == us:
-    mm = mine
-depth = dep.group(1) if dep else '0'
-print(master, sync, depth, mm, mine)
-PYX
+  "$LIB/omdrop-awdl-helper" election-state "$etree" "$opmode" "$(cat "$SYSNET/$IF/address")" "$(self_metric)"
   rc=$?
   rm -f "$etree" "$opmode"
   return "$rc"
@@ -706,7 +687,7 @@ cmd_peers(){
   raw=$(reply_file advertisers) || { echo "awdl_advertisers: cannot create a reply file in $RUN" >&2; exit 4; }
   len=$(iovar_get_len awdl_advertisers 1024 "$raw")
   if [[ ${len:-0} -gt 0 ]]; then
-    python3 "$LIB/awdl-peers.py" "$raw"; rc=$?
+    "$LIB/omdrop-awdl-helper" peers "$raw"; rc=$?
   else
     echo "awdl_advertisers: no reply (is AWDL enabled?)" >&2; rc=4
   fi
@@ -744,35 +725,7 @@ cmd_diag(){
   iovar_get_len awdl_opmode 12 "$opm" >/dev/null
   iovar_get_len awdl_chan_seq 64 "$chs" >/dev/null
   iovar_get_len awdl_sync_params 64 "$syn" >/dev/null
-  python3 - "$opm" "$chs" "$syn" <<'PYX'
-import struct, sys
-opmode, chanseq, sync = sys.argv[1:4]
-def load(path):
-    try:
-        return open(path, 'rb').read()
-    except OSError:
-        return b''
-b = load(opmode)
-if len(b) >= 10:
-    mode, role, bcast = struct.unpack_from('<BBH', b, 0)
-    master = ':'.join(f'{x:02x}' for x in b[4:10])
-    print(f'opmode      mode={mode} role={role} bcast={bcast}  sync_master={master}')
-else:
-    print(f'opmode      unreadable ({len(b)} B)')
-b = load(sync)
-if len(b) >= 36:
-    f = struct.unpack_from('<BHBHBBHHHHHH', b, 0)
-    print(f'sync_params master_chan={f[4]} aw_period={f[6]} af_period={f[7]} '
-          f'flags=0x{f[8]:04x} ext={f[9]} common={f[10]} presence={b[30]}')
-else:
-    print(f'sync_params unreadable ({len(b)} B)')
-b = load(chanseq)
-if len(b) >= 38:
-    slots = [b[6 + 2 * i] for i in range(16)]
-    print('chan_seq    ' + ' '.join(f'{c:>3}' for c in slots))
-else:
-    print(f'chan_seq    unreadable ({len(b)} B)')
-PYX
+  "$LIB/omdrop-awdl-helper" diag-state "$opm" "$chs" "$syn"
   iovar_get_len awdl_stats 324 "$st0" >/dev/null
   rx0=$(cat "$SYSNET/$IF/statistics/rx_packets" 2>/dev/null || echo 0)
   sleep "$secs"
@@ -782,7 +735,7 @@ PYX
   # a Mac only schedules unicast to a peer in its table, and its table is built
   # from our ACTION frames -- so "are we emitting any" is as important as what
   # we receive.
-  python3 "$LIB/awdl-stats.py" "$st0" "$st1"
+  "$LIB/omdrop-awdl-helper" stats "$st0" "$st1"
   printf 'netdev rx_packets %s -> %s over %ss (%+d)\n' "$rx0" "$rx1" "$secs" "$(( rx1 - rx0 ))"
   rm -f "$opm" "$chs" "$syn" "$st0" "$st1"
   exit 0

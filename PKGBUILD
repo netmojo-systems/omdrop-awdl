@@ -18,7 +18,8 @@ pkgdesc="AWDL (AirDrop link layer) support for Apple Broadcom Wi-Fi (BCM4378, BC
 arch=('aarch64')
 url="https://github.com/netmojo-systems/omdrop-awdl"
 license=('GPL-2.0-only')
-# The helpers are bash and python3 and drive the radio through ip(8), ping(8),
+# The helpers are bash, python3 and one Rust program, omdrop-awdl-helper, the
+# iovar decoders; they drive the radio through ip(8), ping(8),
 # flock(1), setsid(1) and pgrep(1). polkit is what lets an unprivileged desktop
 # session invoke the one helper that needs root. The sender, airdrop-send.py,
 # draws its /Ask icon with Pillow and packs its /Upload with libarchive;
@@ -31,7 +32,7 @@ license=('GPL-2.0-only')
 depends=('dkms' 'linux-asahi-headers' 'bash' 'python' 'iproute2' 'iputils' 'iw'
          'kmod' 'polkit' 'procps-ng' 'util-linux' 'systemd' 'keyutils'
          'python-libarchive-c' 'python-pillow' 'python-zeroconf' 'python-ifaddr')
-makedepends=()        # prepare() patches with patch(1), which base-devel has
+makedepends=('cargo') # prepare() patches with patch(1), which base-devel has
 optdepends=('networkmanager: keeps awdl0 unmanaged, settles the Wi-Fi MAC before awdl0 is derived from it, and turns AWDL off before a network switch'
             # Naming a peer wakes it with a BLE Continuity advert, so these
             # are what `send-to-peer --list --names` needs to reach a device
@@ -79,6 +80,19 @@ prepare() {
   done
 }
 
+_helper() {
+  export CARGO_HOME="${srcdir}/cargo-home" CARGO_TARGET_DIR="${srcdir}/helper-target"
+  cargo "$@" --release --locked --manifest-path "${startdir}/userspace/helper/Cargo.toml"
+}
+
+build() {
+  _helper build
+}
+
+check() {
+  _helper test
+}
+
 package() {
   local src="${srcdir}/kernel/drivers/net/wireless/broadcom/brcm80211"
   local dest="${pkgdir}/usr/src/brcmfmac-awdl-${pkgver}"
@@ -115,8 +129,9 @@ package() {
   install -Dm755 "${startdir}/userspace/awdl-up" "${lib}/awdl-up"
   install -Dm755 "${startdir}/userspace/awdl-warmup" "${lib}/awdl-warmup"
   local helper
-  for helper in awdl-airdrop-adv awdl-election awdl-mdns-respond awdl-peer-watch \
-                awdl-peers awdl-stats ble-airdrop-adv brcm_iovar mkpsf \
+  install -Dm755 "${srcdir}/helper-target/release/omdrop-awdl-helper" "${lib}/omdrop-awdl-helper"
+  for helper in awdl-airdrop-adv awdl-mdns-respond awdl-peer-watch \
+                ble-airdrop-adv brcm_iovar mkpsf \
                 awdl-af-parse airdrop-send; do
     install -Dm755 "${startdir}/userspace/${helper}.py" "${lib}/${helper}.py"
   done
