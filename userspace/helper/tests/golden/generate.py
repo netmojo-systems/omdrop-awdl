@@ -4,9 +4,12 @@
 Development only: the package and its tests never run this. Each case is a
 directory under cases/ holding `args` (one argument per line, input paths
 relative to this directory), the Python program's `stdout`, and its exit
-`status`. Run it from anywhere with the base revision checked out; it reads the
-Python programs from the omdrop-awdl revision named by BASE.
+`status`. The Python programs come from the omdrop-awdl revision named by BASE.
+
+The checked-in inputs are used as they are. --refresh-captures copies the real
+replies again from the lab captures under $RESULTS (BCM4387/results).
 """
+import argparse
 import os
 import random
 import shutil
@@ -144,6 +147,9 @@ CASES = [
                      "inputs/stats-short.bin", "inputs/stats-exact.bin", "inputs/missing.bin"]),
     ("stats-none-valid", ["stats", "inputs/stats-v2.bin", "inputs/missing.bin"]),
     ("stats-no-files", ["stats"]),
+    # A reply too short for its header ends the command with no table at all.
+    ("stats-header-last", ["stats", "inputs/stats-v3.bin", "inputs/three.bin"]),
+    ("stats-header-first", ["stats", "inputs/three.bin", "inputs/stats-v3.bin"]),
     ("diag-real", ["diag-state", "inputs/opmode-postenable.bin", "inputs/chan-seq.bin",
                    "inputs/blob-36.bin"]),
     ("diag-boundaries", ["diag-state", "inputs/blob-10.bin", "inputs/blob-38.bin",
@@ -171,13 +177,20 @@ def python_argv(lib, scratch, args):
 
 
 def main():
-    results = os.environ.get("RESULTS", os.path.expanduser("~/Projects/BCM4387/results"))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--refresh-captures", action="store_true",
+                        help="copy the real replies again from $RESULTS")
+    opts = parser.parse_args()
     inputs = os.path.join(HERE, "inputs")
     cases = os.path.join(HERE, "cases")
-    shutil.rmtree(cases, ignore_errors=True)
     os.makedirs(inputs, exist_ok=True)
-    for name, rel in REAL.items():
-        shutil.copyfile(os.path.join(results, rel), os.path.join(inputs, name))
+    if opts.refresh_captures:
+        results = os.environ.get("RESULTS", os.path.expanduser("~/Projects/BCM4387/results"))
+        for name, rel in REAL.items():
+            shutil.copyfile(os.path.join(results, rel), os.path.join(inputs, name))
+    missing = [n for n in REAL if not os.path.exists(os.path.join(inputs, n))]
+    if missing:
+        sys.exit(f"missing inputs {', '.join(missing)}: run with --refresh-captures")
     for name, data in synthetic(random.Random(20261216)).items():
         with open(os.path.join(inputs, name), "wb") as f:
             f.write(data)
@@ -185,6 +198,18 @@ def main():
     with open(os.path.join(inputs, "election-negative.bin"), "rb") as f:
         top = ":".join(f"{x:02x}" for x in f.read()[15:21])
 
+    # Built beside cases/ and swapped in only once every case has run.
+    fresh = tempfile.mkdtemp(prefix=".cases.", dir=HERE)
+    try:
+        write_cases(fresh, top)
+    except BaseException:
+        shutil.rmtree(fresh)
+        raise
+    shutil.rmtree(cases, ignore_errors=True)
+    os.rename(fresh, cases)
+
+
+def write_cases(cases, top):
     with tempfile.TemporaryDirectory() as lib:
         for prog in ("awdl-election.py", "awdl-peers.py", "awdl-stats.py"):
             text = subprocess.run(["git", "-C", REPO, "show", f"{BASE}:userspace/{prog}"],

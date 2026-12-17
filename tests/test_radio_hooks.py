@@ -41,10 +41,13 @@ def helper_binary():
     """The real omdrop-awdl-helper, built once: the hooks' decoders are part of what is tested."""
     global _HELPER_BIN
     if _HELPER_BIN is None:
-        manifest = USERSPACE / "helper" / "Cargo.toml"
+        helper = USERSPACE / "helper"
+        target = helper / "target"
+        # An explicit target directory: CARGO_TARGET_DIR would otherwise leave a stale binary here.
         subprocess.run(["cargo", "build", "--release", "--locked", "--quiet",
-                        "--manifest-path", str(manifest)], check=True, timeout=600)
-        _HELPER_BIN = USERSPACE / "helper" / "target" / "release" / "omdrop-awdl-helper"
+                        "--manifest-path", str(helper / "Cargo.toml"),
+                        "--target-dir", str(target)], check=True, timeout=600)
+        _HELPER_BIN = target / "release" / "omdrop-awdl-helper"
     return _HELPER_BIN
 
 
@@ -1722,7 +1725,7 @@ class PackageTests(unittest.TestCase):
             # What build() leaves behind; package() only installs it.
             built = src / "helper-target/release/omdrop-awdl-helper"
             built.parent.mkdir(parents=True)
-            built.write_text("#!/bin/sh\n")
+            shutil.copy2(helper_binary(), built)
             pkg = tmp / "pkg"
             script = f'''set -e
 source {ROOT}/PKGBUILD
@@ -1745,6 +1748,12 @@ echo "$pkgver"
             helper = lib / "omdrop-awdl-helper"
             self.assertEqual(stat.S_IMODE(helper.stat().st_mode), 0o755)
             self.assertFalse((lib / "awdl-peers.py").exists())
+            reply = tmp / "advertisers"
+            reply.write_bytes(b"\0\0\x10\0" + b"\0" * 12)
+            decoded = subprocess.run([str(helper), "peers", str(reply)], capture_output=True,
+                                     text=True, timeout=30)
+            self.assertEqual(decoded.returncode, 0, decoded.stderr)
+            self.assertEqual(decoded.stdout, "advertisers    table_len=16   peers=0\n")
 
 
 class DiscoverableStillUsesTheLibraryTests(unittest.TestCase):

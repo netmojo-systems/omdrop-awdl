@@ -46,16 +46,28 @@ const RX: [&str; 11] = [
     "misalign",
 ];
 
+/// Why a reply decoded to no counters.
+enum Undecoded {
+    /// Not a v3 awdl_stats: that snapshot is skipped.
+    Skip(String),
+    /// Too short for even the header: the whole command fails, as Python's
+    /// uncaught struct.error did.
+    Fatal(String),
+}
+
 /// The named counters, or why the reply is not a v3 awdl_stats.
-fn decode(b: &[u8]) -> Result<[u32; FIELDS.len()], String> {
+fn decode(b: &[u8]) -> Result<[u32; FIELDS.len()], Undecoded> {
     let (Some(ver), Some(len)) = (u16_at(b, 0), u16_at(b, 2)) else {
-        return Err(format!("{} bytes is too short for awdl_stats", b.len()));
+        return Err(Undecoded::Fatal(format!(
+            "{} bytes is too short for an awdl_stats header",
+            b.len()
+        )));
     };
     if ver != 3 || len != 324 || b.len() < 184 {
-        return Err(format!(
+        return Err(Undecoded::Skip(format!(
             "not awdl_stats v3: ver={ver} len={len} bytes={}",
             b.len()
-        ));
+        )));
     }
     Ok(FIELDS.map(|(_, off)| u32_at(b, off).unwrap_or_default()))
 }
@@ -103,14 +115,15 @@ pub fn run(args: &[String], out: &mut impl Write) -> Result<(), Failure> {
     let mut snaps = Vec::new();
     for f in &files {
         let decoded = std::fs::read(f)
-            .map_err(|e| os_error(f, &e))
+            .map_err(|e| Undecoded::Skip(os_error(f, &e)))
             .and_then(|b| decode(&b));
         match decoded {
             Ok(s) => {
                 titles.push(basename(f));
                 snaps.push(s);
             }
-            Err(e) => eprintln!("{f}: {e}"),
+            Err(Undecoded::Skip(e)) => eprintln!("{f}: {e}"),
+            Err(Undecoded::Fatal(e)) => return Err(Failure::Error(format!("{f}: {e}"))),
         }
     }
     if snaps.is_empty() {
@@ -141,8 +154,10 @@ fn run_all(files: &[&str], out: &mut impl Write) -> Result<(), Failure> {
     for f in files {
         let b = std::fs::read(f).map_err(|e| Failure::Error(os_error(f, &e)))?;
         let words: Vec<i64> = b
-            .chunks_exact(4)
-            .map(|c| i64::from(u32::from_le_bytes([c[0], c[1], c[2], c[3]])))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|&word| i64::from(u32::from_le_bytes(word)))
             .collect();
         titles.push(basename(f));
         rows.push(words);
