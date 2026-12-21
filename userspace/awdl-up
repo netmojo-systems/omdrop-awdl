@@ -173,8 +173,8 @@ schedule_ok(){
   # Without a configured master, the Wi-Fi band picks it (awdl_schedule.default_master).
   [[ -n $MCH_CONF ]] || MCH=$(python3 "$LIB/awdl_schedule.py" master "$ch") \
     || { log "schedule refused: no master channel could be chosen for the Wi-Fi channel $ch"; return 1; }
-  # Without a chan-shape, the Wi-Fi band picks it (awdl_schedule.default_shape).
-  ((SHAPE_SET)) || SHAPE=$(python3 "$LIB/awdl_schedule.py" shape "$ch") \
+  # Without a chan-shape, the Wi-Fi band and a configured peer channel pick it (awdl_schedule.default_shape).
+  ((SHAPE_SET)) || SHAPE=$(python3 "$LIB/awdl_schedule.py" shape "$ch" $( ((PCH_SET)) && [[ $PCH =~ ^[0-9]+$ ]] && echo "$PCH")) \
     || { log "schedule refused: no shape could be chosen for the Wi-Fi channel $ch"; return 1; }
   # Without a peer-chan, the Wi-Fi channel takes the peer slots when 44 would miss it (awdl_schedule.default_peer).
   ((PCH_SET)) || PCH=$(python3 "$LIB/awdl_schedule.py" peer "$MCH" "$SHAPE" "$ch") \

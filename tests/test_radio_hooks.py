@@ -1055,6 +1055,17 @@ printf '%s\\n' "${{answers[$n]}}"
         self.assertNotIn("awdl_chan_seq", calls)
         self.assert_record_cleared()
 
+    def test_wifi_on_44_with_master_44_and_peer_149_configured_keeps_the_off_slots(self):
+        self.awdl0_appears_on_create()
+        conf = self.root / "conf"
+        conf.mkdir(parents=True, exist_ok=True)
+        (conf / "master-chan").write_text("44\n")
+        (conf / "peer-chan").write_text("149\n")
+        self.wifi_reports(associated(5220))
+        result = self.reload("create")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "149 44 mac6g")
+
     def test_a_roam_from_1_to_44_between_the_checks_still_gets_the_44_default(self):
         self.recorded()
         self.awdl0_appears_on_create()

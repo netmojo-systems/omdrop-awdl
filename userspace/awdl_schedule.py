@@ -8,7 +8,7 @@ availability we advertise, so the two must never differ.
   awdl_schedule.py firmware PEER MASTER SHAPE        the awdl_chan_seq hex
   awdl_schedule.py master [INFRA]                    the master channel when none is configured
   awdl_schedule.py peer MASTER SHAPE [INFRA]         the peer channel when none is configured
-  awdl_schedule.py shape [INFRA]                     the shape when none is configured
+  awdl_schedule.py shape [INFRA [PEER]]              the shape when none is configured; PEER is a configured peer channel
 """
 import struct
 import sys
@@ -42,9 +42,13 @@ def default_master(infra):
     return 149 if band(infra) == '5' else 6
 
 
-def default_shape(infra):
-    """mac6g44 while the Wi-Fi is on 44, the channel it was measured on (#79, omdrop-plugin#181); else dense as before."""
-    return 'mac6g44' if infra == 44 else 'dense'
+def default_shape(infra, peer=None):
+    """mac6g44 while the Wi-Fi is on 44, the channel it was measured on (#79, omdrop-plugin#181); else dense as before.
+
+    mac6g instead when a peer channel other than 44 is configured: only peer slots on the Wi-Fi channel stand in for off slots."""
+    if infra != 44:
+        return 'dense'
+    return 'mac6g44' if peer in (None, 44) else 'mac6g'
 
 
 def slots_for(peer, mch, shape):
@@ -79,13 +83,14 @@ def firmware_chanseq(slots):
 
 
 def main(argv):
-    if argv[:1] in (['master'], ['shape']) and len(argv) <= 2:
+    if argv[:1] in (['master'], ['shape']) and len(argv) <= (3 if argv[0] == 'shape' else 2):
         try:
-            infra = int(argv[1]) if len(argv) == 2 and argv[1] else None
+            infra = int(argv[1]) if len(argv) >= 2 and argv[1] else None
+            peer = int(argv[2]) if len(argv) == 3 and argv[2] else None
         except ValueError:
             print('channels must be numbers', file=sys.stderr)
             return 2
-        print(default_master(infra) if argv[0] == 'master' else default_shape(infra))
+        print(default_master(infra) if argv[0] == 'master' else default_shape(infra, peer))
         return 0
     if argv[:1] == ['peer'] and len(argv) in (3, 4):
         try:

@@ -117,6 +117,19 @@ class Schedule(unittest.TestCase):
         self.assertEqual(run().stdout.strip(), 'dense')
         self.assertEqual(run('x').returncode, 2)
 
+    def test_wifi_on_44_with_a_peer_channel_configured_elsewhere_keeps_the_off_slots(self):
+        for infra, peer, want in ((44, 44, 'mac6g44'), (44, 149, 'mac6g'), (44, 36, 'mac6g'), (36, 36, 'dense'), (36, 44, 'dense')):
+            with self.subTest(infra=infra, peer=peer):
+                self.assertEqual(awdl_schedule.default_shape(infra, peer), want)
+        # Master 44, peer 149: mac6g44 would leave the radio on the Wi-Fi channel for one slot in sixteen.
+        self.assertEqual(awdl_schedule.slots_for(149, 44, awdl_schedule.default_shape(44, 149)).count(0), 4)
+        run = lambda *a: subprocess.run([sys.executable, str(USERSPACE / 'awdl_schedule.py'), 'shape', *a],
+                                        capture_output=True, text=True)
+        self.assertEqual(run('44', '149').stdout.strip(), 'mac6g')
+        self.assertEqual(run('44', '44').stdout.strip(), 'mac6g44')
+        self.assertEqual(run('44', 'x').returncode, 2)
+        self.assertEqual(run('44', '149', '6').returncode, 2)
+
     def test_with_nothing_configured_wifi_on_44_gets_a_writable_schedule_with_no_off_slot(self):
         shape = awdl_schedule.default_shape(44)
         mch = awdl_schedule.default_master(44)
