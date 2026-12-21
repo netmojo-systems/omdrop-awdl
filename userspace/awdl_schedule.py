@@ -23,6 +23,8 @@ SHAPES = {
     'mirror': lambda p, m: [p, 0, 149, 0, 0, 149, p, p, m, 0, 149, 0, 0, 149, p, p],
     # A Mac on 6 GHz Wi-Fi advertises 149 at 0-3 and 9-11 (#79).
     'mac6g': lambda p, m: [149, 149, 149, 149, p, 0, 0, p, m, 149, 149, 149, p, 0, 0, p],
+    # mac6g without its off slots: with them, half of lone unicast frames ended as firmware drops (omdrop-plugin#181).
+    'mac6g44': lambda p, m: [149, 149, 149, 149, p, p, p, p, m, 149, 149, 149, p, p, p, p],
 }
 
 # Operating class per channel, as the firmware's encoding 3 carries it.
@@ -41,8 +43,8 @@ def default_master(infra):
 
 
 def default_shape(infra):
-    """mac6g while the Wi-Fi is on 44, the channel it was measured on (#79); else dense as before."""
-    return 'mac6g' if infra == 44 else 'dense'
+    """mac6g44 while the Wi-Fi is on 44, the channel it was measured on (#79, omdrop-plugin#181); else dense as before."""
+    return 'mac6g44' if infra == 44 else 'dense'
 
 
 def slots_for(peer, mch, shape):

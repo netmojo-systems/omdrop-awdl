@@ -74,6 +74,15 @@ class Schedule(unittest.TestCase):
         self.assertEqual(awdl_schedule.firmware_chanseq(awdl_schedule.slots_for(44, 149, 'mac6g')).hex(),
                          '0f030003ffff95809580958095802c80000000002c8095809580958095802c80000000002c80')
 
+    def test_mac6g44_is_mac6g_with_the_peer_channel_in_place_of_every_off_slot(self):
+        for peer, mch in ((44, 149), (36, 149), (44, 6)):
+            with self.subTest(peer=peer, mch=mch):
+                self.assertEqual(awdl_schedule.slots_for(peer, mch, 'mac6g44'),
+                                 [c or peer for c in awdl_schedule.slots_for(peer, mch, 'mac6g')])
+        self.assertIsNone(awdl_schedule.problem(44, 149, 'mac6g44', infra=44))
+        self.assertEqual(awdl_schedule.firmware_chanseq(awdl_schedule.slots_for(44, 149, 'mac6g44')).hex(),
+                         '0f030003ffff95809580958095802c802c802c802c8095809580958095802c802c802c802c80')
+
     def test_a_schedule_that_never_visits_the_wifi_channel_is_refused(self):
         for shape in ('dense', 'full'):
             with self.subTest(shape=shape):
@@ -97,23 +106,23 @@ class Schedule(unittest.TestCase):
             with self.subTest(infra=infra):
                 self.assertEqual(awdl_schedule.default_master(infra), want)
 
-    def test_wifi_on_44_picks_mac6g_and_anything_else_dense(self):
-        for infra, want in ((1, 'dense'), (6, 'dense'), (36, 'dense'), (44, 'mac6g'), (149, 'dense'),
+    def test_wifi_on_44_picks_mac6g44_and_anything_else_dense(self):
+        for infra, want in ((1, 'dense'), (6, 'dense'), (36, 'dense'), (44, 'mac6g44'), (149, 'dense'),
                             (161, 'dense'), (165, 'dense'), (37, 'dense'), (None, 'dense')):
             with self.subTest(infra=infra):
                 self.assertEqual(awdl_schedule.default_shape(infra), want)
         run = lambda *a: subprocess.run([sys.executable, str(USERSPACE / 'awdl_schedule.py'), 'shape', *a],
                                         capture_output=True, text=True)
-        self.assertEqual(run('44').stdout.strip(), 'mac6g')
+        self.assertEqual(run('44').stdout.strip(), 'mac6g44')
         self.assertEqual(run().stdout.strip(), 'dense')
         self.assertEqual(run('x').returncode, 2)
 
-    def test_with_nothing_configured_wifi_on_44_gets_a_writable_mac6g_schedule(self):
+    def test_with_nothing_configured_wifi_on_44_gets_a_writable_schedule_with_no_off_slot(self):
         shape = awdl_schedule.default_shape(44)
-        self.assertEqual(shape, 'mac6g')
         mch = awdl_schedule.default_master(44)
         peer = awdl_schedule.default_peer(44, mch, shape)
         self.assertIsNone(awdl_schedule.problem(peer, mch, shape, infra=44))
+        self.assertEqual(sorted(set(awdl_schedule.slots_for(peer, mch, shape))), [44, 149])
 
     def test_only_a_wifi_channel_that_44_would_miss_takes_the_peer_slots(self):
         for infra, mch, want in ((1, 6, 1), (11, 6, 11), (1, 149, 1), (11, 1, 11),

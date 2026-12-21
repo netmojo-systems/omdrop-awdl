@@ -1062,7 +1062,7 @@ printf '%s\\n' "${{answers[$n]}}"
         self.wifi_reports(associated(2412), associated(2412), associated(5220))
         result = self.reload("create")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g")
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
 
     def test_an_existing_awdl0_whose_schedule_is_refused_keeps_its_record(self):
         self.recorded()
@@ -1313,7 +1313,7 @@ printf '%s\\n' "${{answers[$n]}}"
         result = self.reapplied()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("schedule re-applied", result.stdout)
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g")
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
 
     def test_an_empty_chan_shape_is_refused_not_defaulted_and_a_written_one_wins(self):
         conf = self.root / "conf"
@@ -1338,7 +1338,7 @@ printf '%s\\n' "${{answers[$n]}}"
 
     def test_a_window_start_replaces_an_awdl0_whose_schedule_is_not_the_one_for_the_wifi_channel(self):
         # Wi-Fi moved from channel 44 to channel 1 since awdl0 was created.
-        result = self.window_start("44 149 mac6g", 2412)
+        result = self.window_start("44 149 mac6g44", 2412)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         changes = self.radio_changes()
         off, destroy, create = (next(i for i, call in enumerate(changes) if call.endswith(tail))
@@ -1348,22 +1348,28 @@ printf '%s\\n' "${{answers[$n]}}"
         self.assertEqual((self.stub / "schedule").read_text().strip(), "1 6 dense")
 
     def test_a_window_start_leaves_alone_an_awdl0_on_the_schedule_for_the_wifi_channel(self):
+        result = self.window_start("44 149 mac6g44", 5220)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.radio_changes(), [])
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
+
+    def test_a_window_start_replaces_an_awdl0_an_earlier_version_left_on_mac6g(self):
         result = self.window_start("44 149 mac6g", 5220)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.radio_changes(), [])
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g")
+        self.assertTrue([call for call in self.radio_changes() if call.endswith("awdl-if create")])
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
 
     def test_a_window_start_with_no_wifi_channel_leaves_awdl0_alone(self):
-        result = self.window_start("44 149 mac6g", None)
+        result = self.window_start("44 149 mac6g44", None)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.radio_changes(), [])
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g")
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
 
     def test_an_awdl0_that_cannot_be_removed_keeps_its_schedule_and_is_not_created_over(self):
-        result = self.window_start("44 149 mac6g", 2412, FAIL_DESTROY="1")
+        result = self.window_start("44 149 mac6g44", 2412, FAIL_DESTROY="1")
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertFalse([call for call in self.radio_changes() if "awdl-if create" in call])
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g")
+        self.assertEqual((self.stub / "schedule").read_text().strip(), "44 149 mac6g44")
 
     def test_a_stale_schedule_with_no_replacement_leaves_no_awdl0_as_a_boot_there_would(self):
         # A configured peer of 44 and master of 149 never visit Wi-Fi on channel 36, so nothing can be written.
@@ -1371,7 +1377,7 @@ printf '%s\\n' "${{answers[$n]}}"
         conf.mkdir(parents=True, exist_ok=True)
         (conf / "master-chan").write_text("149\n")
         (conf / "peer-chan").write_text("44\n")
-        result = self.window_start("44 149 mac6g", 5180)
+        result = self.window_start("44 149 mac6g44", 5180)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("schedule refused", result.stdout)
         changes = self.radio_changes()
@@ -1381,7 +1387,7 @@ printf '%s\\n' "${{answers[$n]}}"
 
     def test_wifi_on_a_channel_no_schedule_visits_leaves_no_awdl0_and_says_why(self):
         # After a switch to channel 165 the window used to open on the old schedule.
-        result = self.window_start("44 149 mac6g", 5825)
+        result = self.window_start("44 149 mac6g44", 5825)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("never visits the Wi-Fi channel 165", result.stdout)
         changes = self.radio_changes()
@@ -1394,7 +1400,7 @@ printf '%s\\n' "${{answers[$n]}}"
         self.stub.mkdir(parents=True, exist_ok=True)
         self.awdl0_appears_on_create()
         (self.stub / "awdl0.up").touch()
-        (self.stub / "schedule").write_text("44 149 mac6g\n")
+        (self.stub / "schedule").write_text("44 149 mac6g44\n")
         self.wifi_reports(associated(2412))
         result = self.reload("create")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
