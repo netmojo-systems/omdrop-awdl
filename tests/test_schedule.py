@@ -151,6 +151,10 @@ class Schedule(unittest.TestCase):
                 # As on 44, where it was measured: 149 in the eight slots a Mac on 6 GHz dwells there, the Wi-Fi channel in four.
                 slots = awdl_schedule.slots_for(peer, mch, shape)
                 self.assertEqual((slots.count(149), slots.count(infra), slots.count(0)), (8, 4, 4))
+        # Wi-Fi on the master's own channel: the sequence visits it already, so the peer slots stay on 44.
+        slots = awdl_schedule.slots_for(awdl_schedule.default_peer(149, 149, 'mac6g'), 149, awdl_schedule.default_shape(149))
+        self.assertEqual((slots.count(149), slots.count(44), slots.count(0)), (8, 4, 4))
+        self.assertIsNone(awdl_schedule.problem(44, 149, 'mac6g', infra=149))
         for infra in (165, 52, 100):
             with self.subTest(infra=infra):
                 mch = awdl_schedule.default_master(infra)
