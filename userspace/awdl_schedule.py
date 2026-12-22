@@ -41,8 +41,8 @@ def default_master(infra):
 
 
 def default_shape(infra):
-    """mac6g while the Wi-Fi is on 44, the channel it was measured on (#79); else dense as before."""
-    return 'mac6g' if infra == 44 else 'dense'
+    """mac6g while the Wi-Fi is on a 5 GHz channel in this table: a Mac on 6 GHz dwells on 149 whatever ours is (#79, omdrop-plugin#181); else dense as before."""
+    return 'mac6g' if band(infra) == '5' else 'dense'
 
 
 def slots_for(peer, mch, shape):

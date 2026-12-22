@@ -97,14 +97,17 @@ class Schedule(unittest.TestCase):
             with self.subTest(infra=infra):
                 self.assertEqual(awdl_schedule.default_master(infra), want)
 
-    def test_wifi_on_44_picks_mac6g_and_anything_else_dense(self):
-        for infra, want in ((1, 'dense'), (6, 'dense'), (36, 'dense'), (44, 'mac6g'), (149, 'dense'),
-                            (161, 'dense'), (165, 'dense'), (37, 'dense'), (None, 'dense')):
+    def test_wifi_on_a_5ghz_channel_in_the_table_picks_mac6g_and_anything_else_dense(self):
+        for infra, want in ((1, 'dense'), (6, 'dense'), (11, 'dense'), (36, 'mac6g'), (40, 'mac6g'), (44, 'mac6g'),
+                            (48, 'mac6g'), (149, 'mac6g'), (153, 'mac6g'), (157, 'mac6g'), (161, 'mac6g'),
+                            (165, 'dense'), (52, 'dense'), (37, 'dense'), (None, 'dense')):
             with self.subTest(infra=infra):
                 self.assertEqual(awdl_schedule.default_shape(infra), want)
         run = lambda *a: subprocess.run([sys.executable, str(USERSPACE / 'awdl_schedule.py'), 'shape', *a],
                                         capture_output=True, text=True)
         self.assertEqual(run('44').stdout.strip(), 'mac6g')
+        self.assertEqual(run('157').stdout.strip(), 'mac6g')
+        self.assertEqual(run('1').stdout.strip(), 'dense')
         self.assertEqual(run().stdout.strip(), 'dense')
         self.assertEqual(run('x').returncode, 2)
 
@@ -143,8 +146,11 @@ class Schedule(unittest.TestCase):
                 shape = awdl_schedule.default_shape(infra)
                 mch = awdl_schedule.default_master(infra)
                 peer = awdl_schedule.default_peer(infra, mch, shape)
-                self.assertEqual((peer, mch), (infra, 149))
+                self.assertEqual((shape, peer, mch), ('mac6g', infra, 149))
                 self.assertIsNone(awdl_schedule.problem(peer, mch, shape, infra=infra))
+                # As on 44, where it was measured: 149 in the eight slots a Mac on 6 GHz dwells there, the Wi-Fi channel in four.
+                slots = awdl_schedule.slots_for(peer, mch, shape)
+                self.assertEqual((slots.count(149), slots.count(infra), slots.count(0)), (8, 4, 4))
         for infra in (165, 52, 100):
             with self.subTest(infra=infra):
                 mch = awdl_schedule.default_master(infra)
