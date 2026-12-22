@@ -1,9 +1,14 @@
 """awdl-up sets the driver's hold from hold-ms, where the driver has one."""
 
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_sleep_hook as harness  # noqa: E402
 
 AWDL_UP = Path(__file__).resolve().parent.parent / "userspace" / "awdl-up"
 
@@ -73,6 +78,30 @@ class ApplyHoldTests(unittest.TestCase):
         done = self.apply()
         self.assertEqual(done.returncode, 0)
         self.assertIn("could not set awdl_hold_ms to 300", done.stdout)
+
+
+@unittest.skipUnless(shutil.which("unshare") and harness.userns_root(),
+                     "awdl-up needs root; no unprivileged user namespace here")
+class HoldAtWindowStartTests(harness.AwdlUpHarness):
+    """A window start runs awdl-up --rebuild-stale, which leaves early when the schedule is current."""
+
+    def test_an_edited_hold_ms_takes_effect_with_awdl0_present_and_its_schedule_current(self):
+        param = self.stub / "awdl_hold_ms"
+        param.write_text("600\n")
+        self.env["AWDL_HOLD_PARAM"] = str(param)
+        created = self.awdl_up()
+        self.assertTrue((self.stub / "awdl0").exists(), created.stdout + created.stderr)
+        conf = Path(self.env["OMDROP_CONF"])
+        conf.mkdir(exist_ok=True)
+        (conf / "hold-ms").write_text("300\n")
+        before = len(self.calls())
+
+        started = self.awdl_up("--rebuild-stale")
+
+        self.assertEqual(started.returncode, 0, started.stdout + started.stderr)
+        self.assertEqual(param.read_text(), "300\n", started.stdout + started.stderr)
+        # The schedule was current, so this was the early exit: awdl0 was not replaced.
+        self.assertFalse([call for call in self.calls()[before:] if "awdl-if" in call])
 
 
 if __name__ == "__main__":
