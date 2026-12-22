@@ -70,18 +70,16 @@ SHAPE=dense SHAPE_SET=0
 
 log(){ printf '%s %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
 
-# A brcmfmac with awdl_hold_ms keeps the AWDL frames its firmware drops and
-# resubmits them in order, but only when told to. Never fatal: awdl0 works without it.
+# Without $CONF/hold-ms the driver's own awdl_hold_ms stands: one set in modprobe.d is kept.
 HOLD_PARAM=${AWDL_HOLD_PARAM:-/sys/module/brcmfmac/parameters/awdl_hold_ms}
 apply_hold(){
-  local ms=600
+  local ms
   [[ -e $HOLD_PARAM ]] || return 0
-  if [[ -e $CONF/hold-ms || -L $CONF/hold-ms ]]; then
-    ms=$(cat "$CONF/hold-ms" 2>/dev/null) || ms=
-    if [[ ! $ms =~ ^(0|[1-9][0-9]{0,3})$ ]] || (( ms > 2000 )); then
-      log "$CONF/hold-ms is not a number from 0 to 2000; leaving awdl_hold_ms at $(cat "$HOLD_PARAM" 2>/dev/null)"
-      return 0
-    fi
+  [[ -e $CONF/hold-ms || -L $CONF/hold-ms ]] || return 0
+  ms=$(cat "$CONF/hold-ms" 2>/dev/null) || ms=
+  if [[ ! $ms =~ ^(0|[1-9][0-9]{0,3})$ ]] || (( ms > 2000 )); then
+    log "$CONF/hold-ms is not a number from 0 to 2000; leaving awdl_hold_ms at $(cat "$HOLD_PARAM" 2>/dev/null)"
+    return 0
   fi
   [[ $(cat "$HOLD_PARAM" 2>/dev/null) == "$ms" ]] && return 0
   if printf '%s\n' "$ms" 2>/dev/null > "$HOLD_PARAM"; then
