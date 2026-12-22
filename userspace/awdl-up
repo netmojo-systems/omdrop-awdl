@@ -404,6 +404,8 @@ if (( RELOAD )); then
   # waits for the permanent MAC and writes the schedule into fresh firmware.
 fi
 IF_STATE=$(awdl0_state)
+# Before the exits below: a window start with a current schedule leaves through the first.
+[[ $IF_STATE == present ]] && apply_hold
 if [[ $IF_STATE == present ]] && (( REBUILD_STALE )); then
   # No window is live, even while AWDL reads enabled: a start against a live window extends it and never gets here.
   schedule_stale || exit 0
@@ -415,7 +417,6 @@ if [[ $IF_STATE == present ]] && (( ! RELOAD )); then
   nm_release
   ip link set "$IF" up 2>/dev/null
   log "$IF already present: $(ip -br link show "$IF")"
-  apply_hold
   reconfigure_or_skip || exit 2
   exit 0
 fi
