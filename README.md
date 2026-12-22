@@ -197,7 +197,7 @@ Nothing is required. The helpers read the MAC, Wi-Fi interface, and hostname at 
 | `master-chan` | `149` when Wi-Fi is on 5 GHz channel 36–48 or 149–161, otherwise `6` | Master availability-window channel |
 | `peer-chan` | `44`; Wi-Fi channel 1 or 11 instead, when the sequence would otherwise never visit it | Channel of the peer slots. The sequence must visit the Wi-Fi channel, or `awdl-up` refuses it. A file that is empty or unreadable is refused, not defaulted |
 | `chan-shape` | `mac6g` when Wi-Fi is on 5 GHz channel 36–48 or 149–161, otherwise `dense` | Slot pattern: `sparse`, `dense`, `full`, `dense44`, `mirror`, or `mac6g`. `mac6g` dwells on 149 where a Mac on 6 GHz Wi-Fi does. A file that is empty or unreadable is refused, not defaulted |
-| `hold-ms` | the driver's own value, `600` | Longest, in ms, the driver holds an AWDL ring whose frames the firmware is dropping before it gives them up (`awdl_hold_ms`). `0` turns the hold off. Only a `brcmfmac` that has the parameter is affected. A value that is not a number from 0 to 2000 is ignored |
+| `hold-ms` | `600` | Longest, in ms, the driver holds an AWDL ring whose frames the firmware is dropping before it gives them up (`awdl_hold_ms`). `0` turns the hold off. `awdl-up` writes it each time, over any value given to the module elsewhere. Only a `brcmfmac` that has the parameter is affected. A value that is not a number from 0 to 2000 is ignored |
 | `election-metric` | `100` | Election metric advertised and enforced |
 | `rssi-sync-threshold` | firmware default | dBm floor for adopting a peer as root; `-60` keeps the election to the room |
 

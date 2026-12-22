@@ -70,16 +70,17 @@ SHAPE=dense SHAPE_SET=0
 
 log(){ printf '%s %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
 
-# Without $CONF/hold-ms the driver's own awdl_hold_ms stands: one set in modprobe.d is kept.
+# 600 unless $CONF/hold-ms gives another value: that file, not modprobe.d, is the setting.
 HOLD_PARAM=${AWDL_HOLD_PARAM:-/sys/module/brcmfmac/parameters/awdl_hold_ms}
 apply_hold(){
-  local ms
+  local ms=600
   [[ -e $HOLD_PARAM ]] || return 0
-  [[ -e $CONF/hold-ms || -L $CONF/hold-ms ]] || return 0
-  ms=$(cat "$CONF/hold-ms" 2>/dev/null) || ms=
-  if [[ ! $ms =~ ^(0|[1-9][0-9]{0,3})$ ]] || (( ms > 2000 )); then
-    log "$CONF/hold-ms is not a number from 0 to 2000; leaving awdl_hold_ms at $(cat "$HOLD_PARAM" 2>/dev/null)"
-    return 0
+  if [[ -e $CONF/hold-ms || -L $CONF/hold-ms ]]; then
+    ms=$(cat "$CONF/hold-ms" 2>/dev/null) || ms=
+    if [[ ! $ms =~ ^(0|[1-9][0-9]{0,3})$ ]] || (( ms > 2000 )); then
+      log "$CONF/hold-ms is not a number from 0 to 2000; leaving awdl_hold_ms at $(cat "$HOLD_PARAM" 2>/dev/null)"
+      return 0
+    fi
   fi
   [[ $(cat "$HOLD_PARAM" 2>/dev/null) == "$ms" ]] && return 0
   if printf '%s\n' "$ms" 2>/dev/null > "$HOLD_PARAM"; then

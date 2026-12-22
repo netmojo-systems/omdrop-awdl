@@ -29,12 +29,13 @@ class ApplyHoldTests(unittest.TestCase):
             ["bash", "-c", script], text=True, capture_output=True,
             env={"PATH": "/usr/bin:/bin", "CONF": str(self.conf), "HOLD_PARAM": str(self.param)})
 
-    def test_without_hold_ms_the_drivers_value_stands(self):
-        for value in ("600\n", "0\n"):
+    def test_without_hold_ms_the_driver_gets_600(self):
+        for value in ("0\n", "300\n"):
             self.param.write_text(value)
             done = self.apply()
-            self.assertEqual((done.returncode, done.stdout), (0, ""))
-            self.assertEqual(self.param.read_text(), value)
+            self.assertEqual(done.returncode, 0)
+            self.assertEqual(self.param.read_text(), "600\n")
+            self.assertIn("awdl_hold_ms = 600", done.stdout)
 
     def test_a_driver_without_the_switch_is_left_alone(self):
         (self.conf / "hold-ms").write_text("300\n")
@@ -62,7 +63,6 @@ class ApplyHoldTests(unittest.TestCase):
 
     def test_a_value_already_in_force_is_not_rewritten(self):
         self.param.write_text("600\n")
-        (self.conf / "hold-ms").write_text("600\n")
         self.param.chmod(0o444)
         done = self.apply()
         self.assertEqual((done.returncode, done.stdout), (0, ""))
