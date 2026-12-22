@@ -69,6 +69,27 @@ SHAPE=dense SHAPE_SET=0
 [[ -e $CONF/chan-shape || -L $CONF/chan-shape ]] && { SHAPE_SET=1; SHAPE=$(cat "$CONF/chan-shape" 2>/dev/null) || SHAPE=; }
 
 log(){ printf '%s %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
+
+# 600 unless $CONF/hold-ms gives another value: that file, not modprobe.d, is the setting.
+HOLD_PARAM=${AWDL_HOLD_PARAM:-/sys/module/brcmfmac/parameters/awdl_hold_ms}
+apply_hold(){
+  local ms=600
+  [[ -e $HOLD_PARAM ]] || return 0
+  if [[ -e $CONF/hold-ms || -L $CONF/hold-ms ]]; then
+    ms=$(cat "$CONF/hold-ms" 2>/dev/null) || ms=
+    if [[ ! $ms =~ ^(0|[1-9][0-9]{0,3})$ ]] || (( ms > 2000 )); then
+      log "$CONF/hold-ms is not a number from 0 to 2000; leaving awdl_hold_ms at $(cat "$HOLD_PARAM" 2>/dev/null)"
+      return 0
+    fi
+  fi
+  [[ $(cat "$HOLD_PARAM" 2>/dev/null) == "$ms" ]] && return 0
+  if printf '%s\n' "$ms" 2>/dev/null > "$HOLD_PARAM"; then
+    log "awdl_hold_ms = $ms"
+  else
+    log "could not set awdl_hold_ms to $ms"
+  fi
+  return 0
+}
 # Every timeout here is `timeout --foreground`, for the reason given at
 # iovar_set in omdrop-broadcom.sh (HOOK-TIMEOUT-PGRP-ESCAPE): the `up` hook
 # runs this to rebuild awdl0, and a plain timeout moves itself and its child
@@ -383,6 +404,8 @@ if (( RELOAD )); then
   # waits for the permanent MAC and writes the schedule into fresh firmware.
 fi
 IF_STATE=$(awdl0_state)
+# Before the exits below: a window start with a current schedule leaves through the first.
+[[ $IF_STATE == present ]] && apply_hold
 if [[ $IF_STATE == present ]] && (( REBUILD_STALE )); then
   # No window is live, even while AWDL reads enabled: a start against a live window extends it and never gets here.
   schedule_stale || exit 0
@@ -469,4 +492,5 @@ if SRCVER=$(cat /sys/module/brcmfmac/srcversion 2>/dev/null) && [[ -n $SRCVER ]]
   log "marker $MARK = $SRCVER"
 fi
 
+apply_hold
 log "ready: $(ip -br link show "$IF")  $(ip -6 -br addr show dev "$IF" | tr -s ' ')"
