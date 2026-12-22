@@ -290,9 +290,9 @@ class SleepHookTests(Harness):
         self.assertTrue((self.stub / "awdl0").exists())
 
 
-@unittest.skipUnless(shutil.which("unshare") and userns_root(),
-                     "awdl-up needs root; no unprivileged user namespace here")
-class AwdlUpWhileSleepingTests(Harness):
+class AwdlUpHarness(Harness):
+    """The real awdl-up over the stubs; it needs root, so it runs in a user namespace."""
+
     def setUp(self):
         super().setUp()
         shutil.copy2(AWDL_UP, self.lib / "awdl-up")
@@ -304,10 +304,14 @@ class AwdlUpWhileSleepingTests(Harness):
                         OMDROP_CONF=str(self.stub / "conf"), AWDL_SCHEDULE_FILE=str(self.stub / "schedule"),
                         AWDL_READBACK=str(self.stub / "readback"))
 
-    def awdl_up(self):
-        return subprocess.run(["unshare", "-r", str(self.lib / "awdl-up")], capture_output=True,
+    def awdl_up(self, *args):
+        return subprocess.run(["unshare", "-r", str(self.lib / "awdl-up"), *args], capture_output=True,
                               text=True, env=self.env, timeout=60, cwd="/")
 
+
+@unittest.skipUnless(shutil.which("unshare") and userns_root(),
+                     "awdl-up needs root; no unprivileged user namespace here")
+class AwdlUpWhileSleepingTests(AwdlUpHarness):
     def test_no_create_while_the_marker_exists(self):
         self.marker.touch()
         result = self.awdl_up()
