@@ -164,7 +164,7 @@ infra_channel(){
 # Refuse a schedule that is unknown or never visits the Wi-Fi channel; with no
 # channel to check against, refuse too, since a wrong one drops the association.
 schedule_ok(){
-  local ch why
+  local ch why shape_args
   ch=$(infra_channel)
   if [[ ! $ch =~ ^[0-9]+$ ]]; then
     log "schedule refused: the Wi-Fi interface reports no current channel to check the sequence against"
@@ -174,7 +174,9 @@ schedule_ok(){
   [[ -n $MCH_CONF ]] || MCH=$(python3 "$LIB/awdl_schedule.py" master "$ch") \
     || { log "schedule refused: no master channel could be chosen for the Wi-Fi channel $ch"; return 1; }
   # Without a chan-shape, the Wi-Fi band and a configured peer channel pick it (awdl_schedule.default_shape).
-  ((SHAPE_SET)) || SHAPE=$(python3 "$LIB/awdl_schedule.py" shape "$ch" $( ((PCH_SET)) && [[ $PCH =~ ^[0-9]+$ ]] && echo "$PCH")) \
+  shape_args=("$ch")
+  ((PCH_SET)) && shape_args+=("$PCH")
+  ((SHAPE_SET)) || SHAPE=$(python3 "$LIB/awdl_schedule.py" shape "${shape_args[@]}") \
     || { log "schedule refused: no shape could be chosen for the Wi-Fi channel $ch"; return 1; }
   # Without a peer-chan, the Wi-Fi channel takes the peer slots when 44 would miss it (awdl_schedule.default_peer).
   ((PCH_SET)) || PCH=$(python3 "$LIB/awdl_schedule.py" peer "$MCH" "$SHAPE" "$ch") \

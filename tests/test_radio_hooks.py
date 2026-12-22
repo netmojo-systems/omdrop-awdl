@@ -1056,15 +1056,19 @@ printf '%s\\n' "${{answers[$n]}}"
         self.assert_record_cleared()
 
     def test_wifi_on_44_with_master_44_and_peer_149_configured_keeps_the_off_slots(self):
-        self.awdl0_appears_on_create()
-        conf = self.root / "conf"
-        conf.mkdir(parents=True, exist_ok=True)
-        (conf / "master-chan").write_text("44\n")
-        (conf / "peer-chan").write_text("149\n")
-        self.wifi_reports(associated(5220))
-        result = self.reload("create")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual((self.stub / "schedule").read_text().strip(), "149 44 mac6g")
+        for written, want_shape in (("149\n", "mac6g"), ("149 \n", "mac6g"), (" 149\t\n", "mac6g"), (" 44 \n", "mac6g44")):
+            with self.subTest(written=written):
+                self.awdl0_appears_on_create()
+                (self.stub / "awdl0.up").unlink(missing_ok=True)
+                (self.stub / "schedule").unlink(missing_ok=True)
+                conf = self.root / "conf"
+                conf.mkdir(parents=True, exist_ok=True)
+                (conf / "master-chan").write_text("44\n")
+                (conf / "peer-chan").write_text(written)
+                self.wifi_reports(associated(5220))
+                result = self.reload("create")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual((self.stub / "schedule").read_text().split(), [written.strip(), "44", want_shape])
 
     def test_a_roam_from_1_to_44_between_the_checks_still_gets_the_44_default(self):
         self.recorded()
@@ -1179,7 +1183,7 @@ printf '%s\\n' "${{answers[$n]}}"
         conf.mkdir()
         # Wi-Fi is on 44 and then on 1: neither may fall back to a default.
         for mhz in (5220, 2412):
-            for written in ("", "\n", "auto\n"):
+            for written in ("", "\n", "   \n", "auto\n"):
                 with self.subTest(mhz=mhz, written=written):
                     (conf / "peer-chan").write_text(written)
                     self.refused_before_the_unload(mhz)

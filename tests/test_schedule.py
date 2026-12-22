@@ -126,7 +126,10 @@ class Schedule(unittest.TestCase):
         run = lambda *a: subprocess.run([sys.executable, str(USERSPACE / 'awdl_schedule.py'), 'shape', *a],
                                         capture_output=True, text=True)
         self.assertEqual(run('44', '149').stdout.strip(), 'mac6g')
+        self.assertEqual(run('44', '149 ').stdout.strip(), 'mac6g')
         self.assertEqual(run('44', '44').stdout.strip(), 'mac6g44')
+        self.assertEqual(run('44', ' 44\t').stdout.strip(), 'mac6g44')
+        self.assertEqual(run('44', '   ').returncode, 2)
         self.assertEqual(run('44', 'x').returncode, 2)
         self.assertEqual(run('44', '149', '6').returncode, 2)
 
