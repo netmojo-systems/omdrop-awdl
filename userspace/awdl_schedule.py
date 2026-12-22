@@ -41,7 +41,7 @@ def default_master(infra):
 
 
 def default_shape(infra):
-    """mac6g while the Wi-Fi is on a 5 GHz channel in this table: a Mac on 6 GHz dwells on 149 whatever ours is (#79, omdrop-plugin#181); else dense as before."""
+    """mac6g while the Wi-Fi is on a 5 GHz channel in this table: a Mac on 6 GHz dwells on 149 whatever ours is; else dense."""
     return 'mac6g' if band(infra) == '5' else 'dense'
 
 
